@@ -842,6 +842,15 @@ kbd {
   text-transform: uppercase;
 }
 
+.ignition-credit {
+  position: absolute;
+  bottom: 24px;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  opacity: 0.55;
+  text-transform: uppercase;
+}
+
 .ignition:hover .ignition-word {
   text-shadow: 0 0 44px rgba(79, 214, 255, 1);
 }
