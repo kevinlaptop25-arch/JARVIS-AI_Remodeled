@@ -3,6 +3,7 @@
 **Remodeled and maintained by L. Sanjeev Kevin.**
 Based on [JARVIS](https://github.com/adewaskar/jarvis) by Aditya Dewaskar (MIT).
 
+[![CI](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20.19+](https://img.shields.io/badge/node-20.19%2B-brightgreen)
 
