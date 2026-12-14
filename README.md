@@ -1,8 +1,8 @@
 # J.A.R.V.I.S.
 
-**Built by L. Sanjeev Kevin.**
+**Remodeled and maintained by L. Sanjeev Kevin.**
+Based on [JARVIS](https://github.com/adewaskar/jarvis) by Aditya Dewaskar (MIT).
 
-[![CI](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20.19+](https://img.shields.io/badge/node-20.19%2B-brightgreen)
 
@@ -380,7 +380,9 @@ The bridge's defences live in `bridge/server.mjs` and `bridge/policy.mjs`:
 
 ## Credits & licence
 
-Code: [MIT](LICENSE).
+Code: [MIT](LICENSE). Original project by
+[Aditya Dewaskar](https://github.com/adewaskar/jarvis); remodel and maintenance
+by **L. Sanjeev Kevin**. See [`NOTICE`](NOTICE).
 
 Music in `public/audio/` is by **Kevin MacLeod** (incompetech.com): *Impact
 Prelude*, *Ossuary 6 – Air* and *Mechanolith*, licensed under

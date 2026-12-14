@@ -50,6 +50,7 @@ export function Ignition({ onStart }: { onStart: () => void }) {
         <span className="ignition-word">INITIALISE</span>
         <span className="ignition-sub">click, or clap, to power up</span>
       </span>
+      <span className="ignition-credit">Remodeled by L. Sanjeev Kevin</span>
     </button>
   )
 }
