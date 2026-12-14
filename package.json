@@ -5,9 +5,6 @@
   "description": "A browser voice assistant with an Iron Man holographic interface, driven by Claude Code through a small Node bridge.",
   "license": "MIT",
   "author": "L. Sanjeev Kevin",
-  "contributors": [
-    "Aditya Dewaskar (original author)"
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled.git"
