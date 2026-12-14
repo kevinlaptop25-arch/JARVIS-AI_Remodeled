@@ -2,6 +2,10 @@
 
 **Built by L. Sanjeev Kevin.**
 
+[![CI](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node 20.19+](https://img.shields.io/badge/node-20.19%2B-brightgreen)
+
 A browser voice assistant with an Iron Man holographic interface. Say
 **"Hey Jarvis"**, he wakes, listens, and does real things through your tools —
 searches the web, generates images, drives your phone, reads your mail. The face
@@ -27,7 +31,7 @@ can have — Node.js and Chrome. That's the whole list.
   or the platform installer at <https://docs.claude.com/en/docs/claude-code> —
   then run `claude` once and complete login. The bridge reuses that login. **No
   API key**, and usage is billed to your existing Claude account.
-- **Node.js 20 or newer** — free, one installer from <https://nodejs.org>. This
+- **Node.js 20.19+ or 22.12+** — free, one installer from <https://nodejs.org>. This
   is a Node web app, so it is the one unavoidable tool.
 - **Google Chrome or Microsoft Edge**, in a **real browser window** — not an
   embedded preview pane. Preview panes (including the one inside editors and
@@ -44,9 +48,11 @@ language.
 
 ## Quick start
 
-First, install, then start it:
+Clone, install, then start it:
 
 ```bash
+git clone https://github.com/kevinlaptop25-arch/JARVIS-AI_Remodeled.git
+cd JARVIS-AI_Remodeled
 npm install
 npm start          # runs the brain and the face together
 ```
@@ -374,8 +380,10 @@ The bridge's defences live in `bridge/server.mjs` and `bridge/policy.mjs`:
 
 ## Credits & licence
 
-MIT.
+Code: [MIT](LICENSE).
 
-The boot sound and any tracks in `public/audio/` ship with the project for the
-demo. If you go on to monetise something built on this, clearing the rights to
-that audio is your responsibility.
+Music in `public/audio/` is by **Kevin MacLeod** (incompetech.com): *Impact
+Prelude*, *Ossuary 6 – Air* and *Mechanolith*, licensed under
+[Creative Commons Attribution 4.0](http://creativecommons.org/licenses/by/4.0/).
+It is not covered by the MIT licence. Keep the attribution if you share or publish
+it; see [`public/audio/CREDITS.md`](public/audio/CREDITS.md).
