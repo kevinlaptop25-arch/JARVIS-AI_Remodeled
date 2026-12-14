@@ -1,6 +1,15 @@
 import { createSdkMcpServer, tool } from '@anthropic-ai/claude-agent-sdk'
 import { z } from 'zod'
 
+// The one remote address the page's CSP lets an image come from. Read at call
+// time so it follows JARVIS_BRIDGE_PORT.
+const isBridgeUrl = (src) => {
+  const port = process.env.JARVIS_BRIDGE_PORT ?? '8787'
+  return [`http://localhost:${port}/`, `http://127.0.0.1:${port}/`].some((base) =>
+    src.toLowerCase().startsWith(base),
+  )
+}
+
 /**
  * The `ui_*` tools — JARVIS's control of his own face.
  *
@@ -411,7 +420,7 @@ export function uiServer(emit) {
         // Refused rather than emitted, because the page's CSP drops it silently
         // — the model would believe the image is up and describe something the
         // user cannot see. The one exception is the bridge's own /file endpoint.
-        if (/^https?:\/\//i.test(src) && !/^http:\/\/localhost:8787\//i.test(src)) {
+        if (/^https?:\/\//i.test(src) && !isBridgeUrl(src)) {
           return refuse(
             'Not added: remote images are blocked by the page. Orbit a file on ' +
               'this machine instead — an absolute path or a file:/// URL to ' +

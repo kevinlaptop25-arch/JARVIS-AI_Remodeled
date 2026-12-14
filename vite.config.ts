@@ -1,9 +1,17 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { retargetBridge } from './scripts/csp.mjs'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    {
+      name: 'jarvis-bridge-csp',
+      transformIndexHtml: (html) =>
+        retargetBridge(html, loadEnv(mode, process.cwd()).VITE_BRIDGE_URL),
+    },
+  ],
   server: {
     // Honour PORT so a second instance can run alongside the first. The bridge
     // only accepts sockets from localhost:5173-5199, so stay inside that range
@@ -19,4 +27,4 @@ export default defineConfig({
     // untouched fixes it.
     exclude: ['kokoro-js', 'phonemizer', '@huggingface/transformers'],
   },
-})
+}))
