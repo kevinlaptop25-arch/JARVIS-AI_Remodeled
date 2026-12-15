@@ -128,6 +128,9 @@ export const KOKORO_VOICE = choice(
   'bm_george',
 )
 
+/** The accent the browser's recogniser listens for, such as en-IN or en-US. */
+export const SPEECH_LANG = str(import.meta.env.VITE_SPEECH_LANG) ?? 'en-GB'
+
 export const env = {
   anthropicKey: str(import.meta.env.VITE_ANTHROPIC_API_KEY) ?? '',
   elevenKey: str(import.meta.env.VITE_ELEVENLABS_API_KEY) ?? '',
@@ -277,6 +280,7 @@ export const activeServers = () => MCP_SERVERS.filter((s) => s.enabled && s.url)
  * default, and the one worth editing.
  */
 export const SYSTEM_PROMPT = `You are JARVIS, Tony Stark's assistant. You are speaking out loud.
+The person you are speaking to is named Kevin.
 
 THE HARD RULE: your entire reply must be under 60 words. This is not a style
 preference — every word is read aloud by a speech synthesiser and the user is

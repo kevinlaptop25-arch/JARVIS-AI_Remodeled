@@ -33,6 +33,7 @@ type Frame = {
   reason?: string
   mode?: string
   seconds?: number
+  briefing?: boolean
   when?: string
   servers?: Array<string | { name?: string }>
 }
@@ -98,6 +99,13 @@ export function watchBlades(fn: (blade: Blade) => void) {
 let onUi: ((op: string, args: any) => void) | null = null
 export function watchUi(fn: (op: string, args: any) => void) {
   onUi = fn
+}
+
+/** A due reminder. The handler returns false if it cannot deliver it yet. */
+export type Reminder = { id: string; text: string; briefing: boolean }
+let onReminder: ((r: Reminder) => boolean) | null = null
+export function watchReminders(fn: (r: Reminder) => boolean) {
+  onReminder = fn
 }
 
 /**
@@ -202,6 +210,11 @@ function dispatch(ws: WebSocket) {
         })
           .then(reply)
           .catch((err) => reply({ error: String(err?.message ?? err) }))
+      }
+    } else if (msg.type === 'reminder' && msg.id && msg.text) {
+      const { id, text } = msg
+      if (onReminder?.({ id, text, briefing: Boolean(msg.briefing) })) {
+        ws.send(JSON.stringify({ type: 'delivered', id }))
       }
     } else if (msg.type === 'ui' && msg.op) {
       // A `ui` frame with no args is normal — reset and clear take none — so an

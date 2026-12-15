@@ -52,6 +52,10 @@ export function watchPanels(fn: (panel: Panel) => void): void {
 /** Blades — the big surface — arrive the same way, from the `blade` tool. Like
  *  panels and the ui_* commands, this is a bridge capability: the direct path
  *  has no channel for a server to volunteer anything mid-turn. */
+export function watchReminders(fn: (r: bridge.Reminder) => boolean): void {
+  if (usingBridge) bridge.watchReminders(fn)
+}
+
 export function watchBlades(fn: (blade: Blade) => void): void {
   if (usingBridge) bridge.watchBlades(fn)
 }

@@ -11,6 +11,7 @@ import * as sfx from './lib/sfx'
 import * as music from './lib/music'
 import * as hands from './lib/hands'
 import { listenForClap } from './lib/clap'
+import { assertCredit } from './lib/credit.mjs'
 import * as camera from './lib/camera'
 import * as kokoro from './lib/kokoro'
 import { TTS_ENGINE } from './config'
@@ -22,6 +23,7 @@ import {
   watchServers,
   watchPanels,
   watchBlades,
+  watchReminders,
   watchCapture,
   watchUi,
   watchConnection,
@@ -347,6 +349,7 @@ export default function App() {
   }
 
   const ignite = async () => {
+    assertCredit()
     const s = store.getState()
 
     // Must happen inside the click handler — browsers won't start an
@@ -364,6 +367,24 @@ export default function App() {
     watchServers((servers) => store.getState().setConnected(servers))
     watchPanels((panel) => store.getState().pushPanel(panel))
     watchBlades((blade) => store.getState().pushBlade(blade))
+
+    // Speaking up unprompted waits for a quiet moment: powered on, and not in
+    // the middle of a conversation. Refusing leaves it for the bridge to retry.
+    watchReminders(({ text, briefing }) => {
+      if (store.getState().phase !== 'dormant') return false
+      sfx.play('wake')
+      if (briefing) {
+        void respond(`Scheduled briefing, due now: ${text}`)
+        return true
+      }
+      const line = `Sir, a reminder: ${text}`
+      store.getState().pushTurn({ id: newId(), role: 'jarvis', text: line })
+      const spk = createSpeaker()
+      speaker.current = spk
+      spk.say(line)
+      void spk.end()
+      return true
+    })
 
     /**
      * JARVIS asking to see something.

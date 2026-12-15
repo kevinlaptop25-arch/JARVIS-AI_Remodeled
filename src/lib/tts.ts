@@ -208,10 +208,20 @@ function score(v: SpeechSynthesisVoice): number {
  *  otherwise the picker cycles through a dozen US novelty voices. */
 const USABLE = 40
 
+/**
+ * On-device voices only, unless there are none. Chrome's "Google …" voices are
+ * synthesised over the network, and where that fails they never start and never
+ * report an error.
+ */
+function installedVoices(): SpeechSynthesisVoice[] {
+  const all = speechSynthesis.getVoices()
+  const local = all.filter((v) => v.localService)
+  return local.length ? local : all
+}
+
 /** Best-first list of usable voices — also what the voice picker cycles. */
 export function candidateVoices(): SpeechSynthesisVoice[] {
-  return speechSynthesis
-    .getVoices()
+  return installedVoices()
     .filter((v) => /^en/i.test(v.lang))
     .map((v) => ({ v, s: score(v) }))
     .filter((x) => x.s >= USABLE)
@@ -223,7 +233,7 @@ let cachedVoice: SpeechSynthesisVoice | null | undefined
 
 function pickVoice(): SpeechSynthesisVoice | null {
   if (cachedVoice !== undefined) return cachedVoice
-  const all = speechSynthesis.getVoices()
+  const all = installedVoices()
   if (!all.length) return null // not loaded yet — try again next utterance
 
   // Honour an explicit choice made with the voice picker. A saved name that no
@@ -443,6 +453,9 @@ export function createSpeaker(): Speaker {
       // proxy — which already holds an ElevenLabs key borrowed from the MCP
       // config. Losing the better timbre is a far smaller failure than a
       // assistant that answers in silence.
+      // With no cloud key there is nothing to hand over to, so keep trying the
+      // system voice on later sentences rather than latching it off.
+      if (!caps().tts && !env.elevenKey) return
       if (!nativeBroken) {
         nativeBroken = true
         diag.nativeBroken = true
@@ -503,6 +516,7 @@ export function createSpeaker(): Speaker {
 
       let done = false
       let started = false
+      let retried = false
       let watchdog: ReturnType<typeof setTimeout> | null = null
       let keepalive: ReturnType<typeof setInterval> | null = null
 
@@ -528,7 +542,9 @@ export function createSpeaker(): Speaker {
         // Chrome stops speaking after roughly fifteen seconds unless the engine
         // is nudged. A pause/resume pair is the standard keepalive and is
         // inaudible; without it long answers cut off mid-sentence.
-        keepalive = setInterval(() => {
+        // Only the network voices have that limit. On an installed voice the
+        // pause is audible, so it is left alone.
+        if (!u.voice?.localService) keepalive = setInterval(() => {
           if (done) return
           speechSynthesis.pause()
           speechSynthesis.resume()
@@ -541,6 +557,10 @@ export function createSpeaker(): Speaker {
       // quiet app, which is exactly the bug that took three attempts to find.
       u.onerror = (e) => {
         const code = String((e as SpeechSynthesisErrorEvent).error ?? 'unknown')
+        // The retry below cancels this same utterance first. That report is
+        // our own doing, and finishing on it would abandon the retry.
+        const ours = code === 'interrupted' || code === 'canceled'
+        if (ours && retried && !started && !cancelled) return
         diag.lastError = code
         // 'interrupted' and 'canceled' are us, cancelling deliberately on a
         // barge-in. Everything else means the engine could not speak.
@@ -558,6 +578,7 @@ export function createSpeaker(): Speaker {
       watchdog = setTimeout(() => {
         if (done || started) return
         console.warn('[jarvis] speech did not start — un-wedging the engine')
+        retried = true
         speechSynthesis.cancel()
         speechSynthesis.resume()
         try {
@@ -572,6 +593,9 @@ export function createSpeaker(): Speaker {
           diag.failures++
           diag.lastError = diag.lastError || 'no-start'
           finish()
+          // Drop the stuck utterance so it cannot hold up the next sentence.
+          speechSynthesis.cancel()
+          speechSynthesis.resume()
         }, 1500)
       }, 700)
       diag.spoken++

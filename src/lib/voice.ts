@@ -1,4 +1,4 @@
-import { BRIDGE_HTTP_URL } from '../config'
+import { SPEECH_LANG, BRIDGE_HTTP_URL } from '../config'
 import { getMic } from './audio'
 import { speakingNow, speakingSince } from './tts'
 import { startVad, type Vad } from './vad'
@@ -296,7 +296,10 @@ const STOP = new Set(
  */
 function isEcho(heard: string, spoken: string): boolean {
   if (!spoken) return false
-  if (OVERRIDE.test(heard)) return false
+  // A stop word cuts through, unless he has just said it himself: his own "no"
+  // coming back through the microphone must not stop him.
+  const override = OVERRIDE.exec(heard)
+  if (override && !` ${norm(spoken)} `.includes(` ${norm(override[0])} `)) return false
 
   const all = norm(heard).split(' ').filter(Boolean)
   if (!all.length) return true
@@ -740,7 +743,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
           // has already had a pass at; here the evidence is a transcript of
           // audio that includes his own playback, and one word of that is not
           // evidence of anything.
-          if (words < 2) return
+          if (words < 3) return
         }
       }
       started = true
@@ -760,7 +763,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
     rec = new Ctor()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-GB'
+    rec.lang = SPEECH_LANG
     rec.onstart = () => {
       running = true
       diag.running = true
