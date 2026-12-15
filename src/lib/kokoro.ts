@@ -16,6 +16,10 @@
  */
 
 import { KOKORO_VOICE } from '../config'
+// The model's runtime, served from our own origin: it would otherwise be
+// fetched from a CDN, which the page's security policy refuses.
+import ortModule from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
+import ortBinary from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
 
 type Kokoro = {
   generate: (
@@ -76,7 +80,8 @@ export async function load(): Promise<Kokoro | null> {
 
   loading = (async () => {
     try {
-      const { KokoroTTS } = await import('kokoro-js')
+      const { KokoroTTS, env } = await import('kokoro-js')
+      env.wasmPaths = { mjs: ortModule, wasm: ortBinary }
       const tts = await KokoroTTS.from_pretrained(
         'onnx-community/Kokoro-82M-v1.0-ONNX',
         {

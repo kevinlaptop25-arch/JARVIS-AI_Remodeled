@@ -21,6 +21,10 @@ listens through the browser's own speech, and everything still works.
 
 ---
 
+**New here? Read the [user guide](docs/GUIDE.md).**
+
+---
+
 ## Requirements
 
 **In one line:** a Claude Code subscription, plus two free things every computer

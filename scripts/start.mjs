@@ -12,7 +12,8 @@
 
 import { spawn } from 'node:child_process'
 import process from 'node:process'
-import { cpSync, existsSync, mkdirSync } from 'node:fs'
+import { parseEnv } from 'node:util'
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 
 /**
  * Put MediaPipe's WebAssembly where the page can actually load it.
@@ -105,7 +106,15 @@ process.on('SIGTERM', () => shutdown(0))
  * without widening what the bridge trusts by default.
  */
 const port = process.env.PORT
-const bridgeEnv = writes ? { JARVIS_ALLOW_WRITES: '1' } : {}
+// Bridge settings may live in .env.local beside the VITE_ ones. Only JARVIS_*
+// and ELEVENLABS_* are passed on, and the shell's own values win.
+const local = existsSync('.env.local') ? parseEnv(readFileSync('.env.local', 'utf8')) : {}
+const bridgeEnv = Object.fromEntries(
+  Object.entries(local).filter(
+    ([key, value]) => /^(JARVIS|ELEVENLABS)_/.test(key) && value && !process.env[key],
+  ),
+)
+if (writes) bridgeEnv.JARVIS_ALLOW_WRITES = '1'
 if (port) {
   bridgeEnv.JARVIS_ALLOWED_ORIGINS = `http://localhost:${port},http://127.0.0.1:${port}`
   console.log(`  serving the face on port ${port}; the bridge will accept it.\n`)

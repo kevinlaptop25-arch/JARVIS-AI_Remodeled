@@ -139,6 +139,9 @@ export function decideTool(name, allowWrites = false) {
     // a write and would hold the whole surface back behind allowWrites.
     if (server === 'jarvis' || server === 'jarvis_ui') return true
 
+    // JARVIS's own notes and reminders: one file he owns, nothing else.
+    if (server === 'jarvis_memory' || server === 'jarvis_skills') return true
+
     // The browser server gates itself, at construction: chromeServer() only
     // builds the acting tools — click, type, form input, close tab — when
     // allowWrites is set, so anything that reaches here at all is something
